@@ -7,7 +7,12 @@ description: "Orchestrate a three-subagent coding workflow for software changes:
 
 ## Overview
 
-Use this skill when the user wants true role separation instead of a single-pass edit. Prefer the bundled script because it runs separate `codex exec` calls for the implementer, tester, and summarizer, which keeps each role focused and makes the test-feedback loop explicit.
+Use this skill when the user wants true role separation instead of a single-pass edit. Two implementations are provided:
+
+- **`scripts/run_three_agent_loop.py`** — uses `codex exec` for Codex environments
+- **`scripts/run_three_agent_loop_claude.py`** — uses `claude code --print` for Claude Code environments
+
+Both run separate agent passes for the implementer, tester, and summarizer, keeping each role focused and making the test-feedback loop explicit.
 
 ## Workflow
 
@@ -30,22 +35,47 @@ Use this skill when the user wants true role separation instead of a single-pass
 
 ## Script Usage
 
-Run the bundled script from the target workspace or pass the workspace explicitly:
+### Claude Code (this environment)
 
 ```bash
-python3 scripts/run_three_agent_loop.py \
-  --workspace /path/to/repo \
+python3 scripts/run_three_agent_loop_claude.py \
   --requirement "Implement the requested change and keep looping until tests pass."
 ```
 
-Useful flags:
+The `--workspace` flag defaults to the current directory (`.`). To override:
+```bash
+python3 scripts/run_three_agent_loop_claude.py \
+  --workspace /path/to/repo \
+  --requirement "..."
+```
 
-- `--max-rounds N`: cap the implement-test loop.
-- `--artifact-dir DIR`: keep prompts, outputs, stdout, and stderr for every role call.
-- `--model MODEL`: force a specific model for all subagents.
-- `--add-dir DIR`: grant extra writable directories to child Codex runs.
-- `--unsafe-codex-auto`: pass `--dangerously-bypass-approvals-and-sandbox` to child `codex exec` calls. Use only in a trusted environment when unattended execution matters more than guardrails.
-- `--json`: print the final aggregate result as JSON.
+Useful flags:
+- `--max-rounds N` — cap the implement-test loop (default: 3)
+- `--artifact-dir DIR` — keep prompts, outputs, stdout, and stderr for every role call
+- `--json` — print the final aggregate result as JSON
+- `--verbose` — print each `claude code -p` command before it runs
+
+### Codex
+
+```bash
+python3 scripts/run_three_agent_loop.py \
+  --requirement "Implement the requested change and keep looping until tests pass."
+```
+
+The `--workspace` flag defaults to the current directory (`.`). To override:
+```bash
+python3 scripts/run_three_agent_loop.py \
+  --workspace /path/to/repo \
+  --requirement "..."
+```
+
+Useful flags:
+- `--max-rounds N` — cap the implement-test loop
+- `--artifact-dir DIR` — keep prompts, outputs, stdout, and stderr for every role call
+- `--model MODEL` — force a specific model for all subagents
+- `--add-dir DIR` — grant extra writable directories to child Codex runs
+- `--unsafe-codex-auto` — pass `--dangerously-bypass-approvals-and-sandbox` to child `codex exec` calls. Use only in a trusted environment when unattended execution matters more than guardrails.
+- `--json` — print the final aggregate result as JSON
 
 ## Manual Fallback
 

@@ -10,22 +10,24 @@ The core is `scripts/run_three_agent_loop.py` — a Python orchestrator that cal
 
 ## Running the Loop
 
-```bash
-# Basic usage (requirement via stdin or flag)
-python3 scripts/run_three_agent_loop.py --workspace /path/to/repo \
-  --requirement "Implement the requested change."
+Two implementations are provided:
 
-# With a requirement file
-python3 scripts/run_three_agent_loop.py --workspace . --requirement-file req.txt
+**Claude Code version** (uses `claude code -p` subagents):
+```bash
+python3 scripts/run_three_agent_loop_claude.py --workspace /path/to/repo \
+  --requirement "Implement the requested change."
 
 # Useful flags
 --max-rounds N      # cap implement-test iterations (default: 3)
 --artifact-dir DIR  # persist all prompts/outputs/stderr
---model MODEL       # override model for all subagents
---unsafe-codex-auto # bypass approvals and sandbox (trusted environments only)
 --json              # output final result as JSON
---verbose           # print each codex exec command
---sandbox MODE      # read-only | workspace-write (default) | danger-full-access
+--verbose           # print each agent command
+```
+
+**Codex version** (uses `codex exec` subagents):
+```bash
+python3 scripts/run_three_agent_loop.py --workspace /path/to/repo \
+  --requirement "Implement the requested change."
 ```
 
 ## Architecture
